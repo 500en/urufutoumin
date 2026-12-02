@@ -66,6 +66,74 @@ button{border:0;border-radius:18px;font:inherit;font-weight:1000;cursor:pointer;
 </style>
 </head>
 <body>
+
+<!-- オープニングムービー -->
+<div id="openingScreen" class="opening-screen">
+  <div class="opening-card">
+    <video id="openingMovie" playsinline webkit-playsinline="true" preload="metadata">
+      <source src="lv_0_20261115155423.mp4" type="video/mp4">
+    </video>
+    <div class="opening-controls">
+      <button type="button" id="playOpening" class="opening-play">▶ オープニング再生</button>
+      <button type="button" id="skipOpening" class="opening-skip" hidden>スキップ »</button>
+    </div>
+    <p class="opening-caption">ムービーを見てゲームスタート！</p>
+  </div>
+</div>
+<style>
+.opening-screen{position:fixed;inset:0;z-index:100000;background:rgba(25,17,12,.96);display:flex;align-items:center;justify-content:center;padding:16px;}
+.opening-screen.is-playing .opening-card{width:min(100%,900px);}
+.opening-card{width:min(100%,520px);text-align:center;}
+#openingMovie{display:block;width:100%;max-height:72vh;max-height:72svh;object-fit:contain;background:#000;border-radius:16px;}
+.opening-controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px;}
+.opening-play,.opening-skip{padding:13px 22px;border-radius:16px;font:900 17px system-ui,-apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;}
+.opening-play{background:linear-gradient(#ffbd3d,#ff921c);color:#71350e;box-shadow:0 4px 0 #d87316;}
+.opening-skip{background:#fff;color:#55351f;}
+.opening-skip[hidden]{display:none;}
+.opening-caption{color:#fff4d7;font-size:13px;margin:12px 0 0;}
+.opening-screen.is-playing .opening-caption{display:none;}
+@media(max-height:520px){#openingMovie{max-height:65vh;max-height:65svh;}}
+</style>
+<script>
+(()=>{
+ const screen=document.getElementById('openingScreen');
+ const movie=document.getElementById('openingMovie');
+ const play=document.getElementById('playOpening');
+ const skip=document.getElementById('skipOpening');
+ let finished=false;
+ function closeOpening(){
+   if(finished)return;
+   finished=true;
+   try{movie.pause();}catch(e){}
+   screen.remove();
+ }
+ play.addEventListener('click',async()=>{
+   screen.classList.add('is-playing');
+   play.hidden=true;
+   skip.hidden=false;
+   movie.controls=false;
+   try{
+     // play() is called directly inside the tap handler for iOS Safari's
+     // user-gesture playback requirement.
+     const playback = movie.play();
+     if(playback && typeof playback.then === 'function') await playback;
+   }catch(e){
+     // 再生できない場合は再試行ボタンと標準コントロールを表示。
+     movie.controls=true;
+     play.hidden=false;
+     play.textContent='▶ もう一度再生';
+   }
+ });
+ skip.addEventListener('click',closeOpening);
+ movie.addEventListener('ended',closeOpening);
+ movie.addEventListener('error',()=>{
+   play.hidden=false;
+   play.textContent='▶ 再生できません（スキップして開始）';
+   skip.hidden=false;
+ });
+})();
+</script>
+
 <main class="game">
 <header><h1>🐾 うるふ冬眠中</h1></header>
 <section class="panel stats">
